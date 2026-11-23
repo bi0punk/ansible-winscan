@@ -5,5 +5,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install Ansible
+        run: pip install ansible
+      - name: Install collections
+        run: ansible-galaxy collection install -r collections/requirements.yml
       - name: Ansible syntax check
-        run: ansible-playbook --syntax-check *.yml || true
+        run: ansible-playbook --syntax-check scan_windows.yml

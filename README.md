@@ -21,7 +21,8 @@ Playbook de Ansible para escanear hosts Windows en busca de vulnerabilidades y p
 ## Características
 
 - Escaneo automatizado de hosts Windows vía Ansible (WinRM).
-- Detección de vulnerabilidades y configuraciones inseguras mediante scripts PowerShell (`scan.ps1`, `advanced_scan.ps1`).
+- Detección de vulnerabilidades y configuraciones inseguras mediante el script PowerShell `advanced_scan.ps1` (automatizado por el rol).
+- `scan.ps1` incluido como script alternativo para ejecución manual en el host.
 - Inventario YAML flexible para targets con credenciales vía Ansible Vault.
 - Rol reutilizable `scan` que sube y ejecuta el script en el host objetivo.
 
@@ -53,9 +54,8 @@ ansible-winscan/
 │   └── scan/
 │       ├── tasks/main.yml
 │       └── files/
-│           ├── scan.ps1
-│           └── advanced_scan.ps1
-├── tests/
+│           ├── scan.ps1          # Script alternativo (ejecución manual)
+│           └── advanced_scan.ps1 # Script ejecutado por el rol
 ├── .env.example
 ├── .github/workflows/ci.yml
 └── LICENSE
@@ -81,10 +81,9 @@ vim inventory.yml
 
 # Ejecutar playbook de escaneo
 ansible-playbook scan_windows.yml
-
-# Escaneo específico por tag
-ansible-playbook scan_windows.yml --tags security
 ```
+
+El playbook no define tags: se ejecuta siempre el rol `scan` completo.
 
 ## Configuración
 
@@ -108,7 +107,7 @@ Referencias adicionales documentadas en `.env.example`: `ANSIBLE_INVENTORY`, `WI
 ansible-playbook --syntax-check scan_windows.yml
 ```
 
-CI: GitHub Actions (`.github/workflows/ci.yml`) ejecuta `ansible-playbook --syntax-check *.yml` en cada push y PR.
+CI: GitHub Actions (`.github/workflows/ci.yml`) ejecuta `ansible-playbook --syntax-check scan_windows.yml` en cada push y PR. No hay suite de tests automatizada (los tests con molecule + vagrant están en el roadmap).
 
 ## Roadmap
 
